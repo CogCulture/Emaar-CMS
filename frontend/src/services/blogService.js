@@ -1,8 +1,14 @@
 import { posts } from "@/data/blog";
+import { getStrapiContent } from "@/services/strapiService";
 
 const sortNewest = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date));
 
 export async function getPosts({ revalidate = 60 } = {}) {
+  const strapiData = await getStrapiContent({ revalidate });
+  if (Array.isArray(strapiData?.sections?.blogPosts)) {
+    return sortNewest(strapiData.sections.blogPosts);
+  }
+
   const base = process.env.API_URL;
   if (base) {
     try {
@@ -16,17 +22,8 @@ export async function getPosts({ revalidate = 60 } = {}) {
 }
 
 export async function getPostBySlug(slug, { revalidate = 60 } = {}) {
-  const base = process.env.API_URL;
-  if (base) {
-    try {
-      const res = await fetch(`${base}/blog/${slug}`, { next: { revalidate } });
-      if (res.ok) return await res.json();
-      if (res.status === 404) return null;
-    } catch (err) {
-      console.error(`getPostBySlug("${slug}") failed:`, err);
-    }
-  }
-  return posts.find((p) => p.slug === slug) ?? null;
+  const all = await getPosts({ revalidate });
+  return all.find((p) => p.slug === slug) ?? null;
 }
 
 export function formatDate(iso) {

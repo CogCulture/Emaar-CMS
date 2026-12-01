@@ -1,5 +1,6 @@
 const { Client } = require('./cms/node_modules/pg');
 const customData = require('./cms-data.json');
+const { upsertFeaturedAwards } = require('./sync-featured-awards');
 
 async function populatePageSections() {
   const client = new Client({
@@ -117,6 +118,15 @@ async function populatePageSections() {
     video_url: '/videos/emaar-mobile.mp4',
     data: JSON.stringify(s.converse || {})
   }, 8);
+
+  // Featured Awards (new home section)
+  if (s.featuredAwards) {
+    await upsertFeaturedAwards(client, {
+      pageSlug: 'home',
+      data: s.featuredAwards,
+      order: 9,
+    });
+  }
 
   // --- 2. ABOUT EMAAR PAGE COMPONENTS ---
   await addComponent('about-emaar', 'sections.about-masthead', 'components_sections_about_mastheads', {

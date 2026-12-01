@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { getPosts } from "@/services/blogService";
 import { getPressReleases } from "@/services/pressService";
+import { getPage } from "@/services/pageService";
 import { properties } from "@/data/properties";
 import { STATUSES, projectHref } from "@/data/projects";
 import styles from "./sitemap.module.css";
 
-export const metadata = {
-  title: "HTML Sitemap",
-  description: "Explore Emaar India properties, company information, news and resources.",
-  alternates: { canonical: "/html-sitemap" },
-};
+export async function generateMetadata() {
+  const page = await getPage("htmlSitemap");
+  const seo = page?.seo || {};
+  return {
+    title: seo.title || "HTML Sitemap",
+    description: seo.description || "Explore Emaar India properties, company information, news and resources.",
+    alternates: { canonical: "/html-sitemap" },
+  };
+}
 
 export default async function HtmlSitemap() {
   const [posts, releases] = await Promise.all([getPosts(), getPressReleases()]);

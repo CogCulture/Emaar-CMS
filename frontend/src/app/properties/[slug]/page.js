@@ -8,8 +8,6 @@ import PropertyAmenities from "@/components/property/PropertyAmenities";
 import PropertyLocation from "@/components/property/PropertyLocation";
 import PropertyConnectivity from "@/components/property/PropertyConnectivity";
 
-export const dynamic = "force-dynamic";
-
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -51,7 +49,7 @@ export default async function PropertyPage({ params }) {
       {property.highlights?.items?.length > 0 && <PropertyHighlights data={property.highlights} />}
       {property.gallery?.tabs?.length > 0 && <PropertyGallery data={property.gallery} />}
       {property.amenities?.items?.length > 0 && <PropertyAmenities data={property.amenities} />}
-    {property.location?.origin && <PropertyLocation data={property.location} />}
+      {property.location?.origin && <PropertyLocation data={property.location} />}
       {property.connectivity && <PropertyConnectivity data={property.connectivity} />}
     </main>
   );

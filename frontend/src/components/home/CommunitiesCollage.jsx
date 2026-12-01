@@ -111,10 +111,7 @@ function Block({ item, index, flip, discoverLabel, onActive }) {
     setMuted(v.muted);
   };
 
-  const imgList = Array.isArray(item.images) && item.images.length > 0 ? item.images : [{ alt: item.name, src: item.image || "/images/communities/Marbella1.webp" }];
-  const a = imgList[0] || { alt: item.name, src: item.image || "/images/communities/Marbella1.webp" };
-  const b = imgList[1] || a;
-  const c = imgList[2] || a;
+  const [a, b, c] = item.images;
   const tile = "relative overflow-hidden bg-black/5";
 
   return (

@@ -440,6 +440,22 @@ export interface SectionsFeatures extends Schema.Component {
   };
 }
 
+export interface SectionsFeaturedAwards extends Schema.Component {
+  collectionName: 'components_sections_featured_awards';
+  info: {
+    displayName: 'Featured Awards';
+    icon: 'award';
+    description: 'Home page featured awards with recognition list';
+  };
+  attributes: {
+    title: Attribute.String;
+    kicker: Attribute.String;
+    cta_label: Attribute.String;
+    cta_href: Attribute.String;
+    items: Attribute.Component<'elements.award-item', true>;
+  };
+}
+
 export interface SectionsFeatureRowsGroup extends Schema.Component {
   collectionName: 'components_slices_feature_rows_groups';
   info: {
@@ -1336,6 +1352,7 @@ declare module '@strapi/types' {
       'sections.hero': SectionsHero;
       'sections.heading': SectionsHeading;
       'sections.features': SectionsFeatures;
+      'sections.featured-awards': SectionsFeaturedAwards;
       'sections.feature-rows-group': SectionsFeatureRowsGroup;
       'sections.feature-columns-group': SectionsFeatureColumnsGroup;
       'sections.faq-section': SectionsFaqSection;

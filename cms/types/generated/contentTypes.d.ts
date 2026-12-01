@@ -1246,6 +1246,7 @@ export interface ApiPagePage extends Schema.CollectionType {
         'sections.about-international',
         'sections.about-leadership',
         'sections.about-awards',
+        'sections.featured-awards',
         'sections.about-responsibility',
         'sections.property-overview',
         'sections.property-highlights',

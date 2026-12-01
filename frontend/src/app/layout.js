@@ -1,4 +1,4 @@
-import localFont from "next/font/local";
+import { Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/footer";
@@ -6,17 +6,13 @@ import MobileDock from "@/components/MobileDock";
 import { EnquiryProvider } from "@/components/EnquiryModal";
 import { getPage } from "@/services/pageService";
 import CookieBanner from "@/components/CookieBanner";
-
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 config.autoAddCss = false;
 
-const sourceSans = localFont({
-  src: [
-    { path: "../../public/fonts/Lato/Lato-Light.woff2", weight: "300", style: "normal" },
-    { path: "../../public/fonts/Lato/Lato-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../../public/fonts/Lato/Lato-Bold.woff2", weight: "700", style: "normal" },
-  ],
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
   variable: "--font-source-sans",
 });
@@ -36,8 +32,8 @@ export const viewport = { width: "device-width", initialScale: 1, viewportFit: "
 
 export default async function RootLayout({ children }) {
   const [header, footer] = await Promise.all([
-    getPage("header", { revalidate: 0 }),
-    getPage("footer", { revalidate: 0 }),
+    getPage("header", { revalidate: 300 }),
+    getPage("footer", { revalidate: 300 }),
   ]);
   if (!header || !footer) throw new Error("Header/footer data missing from API");
 

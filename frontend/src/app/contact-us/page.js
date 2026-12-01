@@ -5,8 +5,6 @@ import ContactMasthead from "@/components/contact/ContactMasthead";
 import ContactSpine from "@/components/contact/ContactSpine";
 import AboutContinue from "@/components/about/AboutContinue";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata() {
   const page = await getPage("contact");
   if (!page) return {};

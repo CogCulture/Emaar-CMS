@@ -1,16 +1,36 @@
 const { Client } = require('./cms/node_modules/pg');
 const customData = require('./cms-data.json');
+const { upsertFeaturedAwards } = require('./sync-featured-awards');
+const { loadFrontendData } = require('./frontend-data-loader');
 const fs = require('fs');
 const path = require('path');
+
+async function upsertSiteSection(client, sectionKey, title, payload) {
+  const dataJson = JSON.stringify(payload ?? {});
+  const check = await client.query('SELECT id FROM site_sections WHERE section_key = $1', [sectionKey]);
+  if (check.rows.length === 0) {
+    await client.query(
+      'INSERT INTO site_sections (section_key, title, data, created_at, updated_at) VALUES ($1, $2, $3, NOW(), NOW())',
+      [sectionKey, title, dataJson]
+    );
+    console.log(`Inserted site section: ${sectionKey}`);
+  } else {
+    await client.query(
+      'UPDATE site_sections SET title = $2, data = $3, updated_at = NOW() WHERE section_key = $1',
+      [sectionKey, title, dataJson]
+    );
+    console.log(`Updated site section: ${sectionKey}`);
+  }
+}
 
 // Dynamically read about, contact, faq, header, footer from frontend/src/data if available
 async function syncEverything() {
   const client = new Client({
-    host: '127.0.0.1',
-    port: 5432,
-    database: 'emaar_strapi',
-    user: 'postgres',
-    password: 'emaar123',
+    host: process.env.PGHOST || '127.0.0.1',
+    port: Number(process.env.PGPORT || 5432),
+    database: process.env.PGDATABASE || 'emaar_strapi',
+    user: process.env.PGUSER || 'postgres',
+    password: process.env.PGPASSWORD || 'emaar123',
   });
 
   await client.connect();
@@ -84,13 +104,13 @@ async function syncEverything() {
       const checkSec = await client.query('SELECT id FROM site_sections WHERE section_key = $1', [sectionKey]);
       if (checkSec.rows.length === 0) {
         await client.query(`
-          INSERT INTO site_sections (section_key, title, subtitle, badge, content, cta_text, cta_link, image, data)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          INSERT INTO site_sections (section_key, title, subtitle, badge, content, cta_text, cta_link, image, data, created_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())
         `, [sectionKey, title, subtitle, badge, content, ctaText, ctaLink, image, dataJson]);
         console.log(`Inserted site section: ${sectionKey}`);
       } else {
         await client.query(`
-          UPDATE site_sections SET title = $2, subtitle = $3, badge = $4, content = $5, cta_text = $6, cta_link = $7, image = $8, data = $9
+          UPDATE site_sections SET title = $2, subtitle = $3, badge = $4, content = $5, cta_text = $6, cta_link = $7, image = $8, data = $9, updated_at = NOW()
           WHERE section_key = $1
         `, [sectionKey, title, subtitle, badge, content, ctaText, ctaLink, image, dataJson]);
         console.log(`Updated site section: ${sectionKey}`);
@@ -105,8 +125,8 @@ async function syncEverything() {
     if (checkSec.rows.length === 0) {
       // Default placeholder so client can edit title, subtitle, content in Strapi
       await client.query(`
-        INSERT INTO site_sections (section_key, title, subtitle, badge, content, cta_text, cta_link, image, data)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        INSERT INTO site_sections (section_key, title, subtitle, badge, content, cta_text, cta_link, image, data, created_at, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())
       `, [
         key,
         key === 'about' ? 'We Shape Lifestyles' : (key === 'contact' ? 'Contact Us' : "FAQ's"),
@@ -220,6 +240,81 @@ async function syncEverything() {
       );
       console.log(`Created & linked SEO for page: ${page.slug} (comp id: ${newCompId})`);
     }
+  }
+
+  // 6. Sync new home page section components (Featured Awards)
+  if (customData.sections && customData.sections.featuredAwards) {
+    await upsertFeaturedAwards(client, {
+      pageSlug: 'home',
+      data: customData.sections.featuredAwards,
+    });
+  }
+
+  // 7. Sync remaining frontend data groups as CMS site sections
+  const frontendData = loadFrontendData();
+  const extraSections = [
+    ['homeBusiness', 'Home Business', frontendData.home?.business],
+    ['homeLoader', 'Home Loader', frontendData.home?.loader],
+    ['press', 'Press', frontendData.home?.press],
+    ['converse', 'Converse', frontendData.home?.converse],
+    ['properties', 'Properties', frontendData.properties],
+    ['projects', 'Projects', frontendData.projects],
+    ['blogPosts', 'Blog Posts', frontendData.posts],
+    ['pressReleases', 'Press Releases', frontendData.pressReleases],
+    ['latestLaunchesPage', 'Latest Launches Page', frontendData.launchesPage],
+  ];
+  for (const [key, title, payload] of extraSections) {
+    if (payload == null) {
+      console.warn(`Skipped site section: ${key} (no frontend data)`);
+      continue;
+    }
+    await upsertSiteSection(client, key, title, payload);
+  }
+
+  // 8. Page content for the reference pages (editable in Strapi)
+  const pageContentSections = [
+    ['about', 'About Emaar', frontendData.about],
+    ['contact', 'Contact Us', frontendData.contact],
+    ['faq', 'FAQs', frontendData.faq],
+    ['awards', 'Awards & Recognitions', frontendData.awards],
+    ['careers', 'Careers', frontendData.careers],
+    ['foundation', 'Emaar Foundation', frontendData.foundation],
+    ['environmentalPolicy', 'Environmental Policy', frontendData.environmentalPolicy],
+    ['investor', 'Investor Relations', frontendData.investor],
+    ['compliance', 'Compliance', frontendData.compliance],
+    ['blog', 'Blog', frontendData.blog],
+    ['privacyPolicy', 'Privacy Policy', frontendData.privacyPolicy],
+    ['terms', 'Terms & Conditions', frontendData.terms],
+    ['disclaimer', 'Disclaimer', {
+      seo: {
+        title: 'Disclaimer | Emaar India',
+        description: 'Emaar India does not charge any fees or commissions for employment opportunities or job placements.',
+      },
+      masthead: {
+        breadcrumb: [{ label: 'Home', href: '/' }, { label: 'Disclaimer' }],
+        back: { label: 'Back To Home', href: '/' },
+        title: 'Disclaimer',
+      },
+      body: {
+        paragraphs: [
+          'Emaar India does not charge any fees/commissions for employment opportunities or job placements. We are committed towards maintaining a transparent and fair hiring process. Any request for payment or personal financial information in connection with job applications is not affiliated with Emaar India. We urge the interested candidates to be cautious and not entertain such requests.',
+        ],
+      },
+    }],
+    ['htmlSitemap', 'HTML Sitemap', {
+      seo: {
+        title: 'HTML Sitemap',
+        description: 'Explore Emaar India properties, company information, news and resources.',
+      },
+    }],
+  ];
+
+  for (const [key, title, payload] of pageContentSections) {
+    if (payload == null) {
+      console.warn(`Skipped page content section: ${key} (no frontend data)`);
+      continue;
+    }
+    await upsertSiteSection(client, key, title, payload);
   }
 
   await client.end();

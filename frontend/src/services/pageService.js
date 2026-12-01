@@ -38,6 +38,29 @@ const mock = {
   "contact-us": contact,
   "terms-and-conditions": terms,
   "privacy-policy": privacyPolicy,
+  "investor-relations": investor,
+};
+
+// Route slug -> site_sections key (content stored by the CMS sync scripts).
+const SECTION_ALIASES = {
+  about: "about",
+  "about-emaar": "about",
+  contact: "contact",
+  "contact-us": "contact",
+  terms: "terms",
+  "terms-and-conditions": "terms",
+  privacyPolicy: "privacyPolicy",
+  "privacy-policy": "privacyPolicy",
+  investor: "investor",
+  "investor-relations": "investor",
+  awards: "awards",
+  "about-emaar/awards": "awards",
+  foundation: "foundation",
+  "about-emaar/emaar-foundation": "foundation",
+  environmentalPolicy: "environmentalPolicy",
+  "about-emaar/environmental-policy": "environmentalPolicy",
+  htmlSitemap: "htmlSitemap",
+  "html-sitemap": "htmlSitemap",
 };
 
 function resolveSeo(strapiSeo, fallbackSeo) {
@@ -50,6 +73,19 @@ function resolveSeo(strapiSeo, fallbackSeo) {
     image,
     keywords: strapiSeo.keywords || fallbackSeo?.keywords,
   };
+}
+
+function pickKnown(base, extra) {
+  if (!extra || typeof extra !== "object") return base;
+  const out = { ...base };
+  for (const key of Object.keys(base || {})) {
+    if (extra[key] !== undefined) out[key] = extra[key];
+  }
+  return out;
+}
+
+function findPage(pages, slugs) {
+  return pages.find((p) => slugs.includes(p.slug));
 }
 
 export async function getPage(slug, { revalidate = 0 } = {}) {
@@ -361,7 +397,7 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
 
         return {
           ...home,
-          seo: resolveSeo(homePage?.seo, home.seo),
+          seo: resolveSeo(homePage?.seo, sections.home?.seo || home.seo),
           hero: heroData,
           search: searchData,
           launches: launchesData,
@@ -374,12 +410,14 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
           legacy: legacyData,
           press: pressData,
           converse: converseData,
+          business: pickKnown(home.business, sections.homeBusiness),
+          loader: pickKnown(home.loader, sections.homeLoader),
         };
       }
 
       // 4. About Emaar Page
       if (slug === "about" || slug === "about-emaar") {
-        const aboutPage = pages.find((p) => p.slug === "about" || p.slug === "about-emaar");
+        const aboutPage = findPage(pages, ["about", "about-emaar"]);
         const aSecs = Array.isArray(aboutPage?.contentSections) ? aboutPage.contentSections : [];
         const mastheadSec = aSecs.find((c) => c.__component === "sections.about-masthead");
         const founderSec = aSecs.find((c) => c.__component === "sections.about-founder");
@@ -392,6 +430,7 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
         const continueSec = aSecs.find((c) => c.__component === "sections.related-links");
 
         const s = sections.about || {};
+        const sm = s.masthead && typeof s.masthead === "object" && !Array.isArray(s.masthead) ? s.masthead : {};
         const pData = mastheadSec?.data || {};
 
         // Build dynamic spine sections
@@ -508,33 +547,34 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
               label: continueSec.title || "Continue",
               items: Array.isArray(continueSec.items) && continueSec.items.length > 0
                 ? continueSec.items.map((it) => ({ title: it.title, text: it.text, href: it.href }))
-                : about.continue.items,
+                : about.continue?.items || [],
             }
           : (pData.continue || s.continue || about.continue);
 
         return {
           ...about,
-          seo: resolveSeo(aboutPage?.seo, about.seo),
+          seo: resolveSeo(aboutPage?.seo, s.seo || about.seo),
           masthead: {
             ...about.masthead,
+            ...sm,
             ...(pData || {}),
-            title: mastheadSec?.title || aboutPage?.heading || s.title || about.masthead.title,
-            lede: mastheadSec?.lede || aboutPage?.description || s.content || s.subtitle || about.masthead.lede,
-            note: mastheadSec?.note !== undefined ? mastheadSec.note : about.masthead.note,
-            text: pData.text || about.masthead.text,
-            breadcrumb: pData.breadcrumb || about.masthead.breadcrumb,
-            actions: pData.actions || about.masthead.actions,
+            title: mastheadSec?.title || aboutPage?.heading || sm.title || about.masthead.title,
+            lede: mastheadSec?.lede || aboutPage?.description || sm.lede || about.masthead.lede,
+            note: mastheadSec?.note !== undefined ? mastheadSec.note : (sm.note ?? about.masthead.note),
+            text: pData.text || sm.text || about.masthead.text,
+            breadcrumb: pData.breadcrumb || sm.breadcrumb || about.masthead.breadcrumb,
+            actions: pData.actions || sm.actions || about.masthead.actions,
           },
           spine: dynamicSections.length > 0
             ? { ...about.spine, sections: dynamicSections }
-            : (pData.spine || s.spine || about.spine),
+            : (s.spine || pData.spine || about.spine),
           continue: continueData,
         };
       }
 
       // 5. Contact Us Page
       if (slug === "contact" || slug === "contact-us") {
-        const contactPage = pages.find((p) => p.slug === "contact" || p.slug === "contact-us");
+        const contactPage = findPage(pages, ["contact", "contact-us"]);
         const cSecs = Array.isArray(contactPage?.contentSections) ? contactPage.contentSections : [];
         const mastheadSec = cSecs.find((c) => c.__component === "sections.contact-masthead");
         const reachSec = cSecs.find((c) => c.__component === "sections.contact-reach");
@@ -544,6 +584,7 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
         const continueSec = cSecs.find((c) => c.__component === "sections.related-links");
 
         const s = sections.contact || {};
+        const sm = s.masthead && typeof s.masthead === "object" && !Array.isArray(s.masthead) ? s.masthead : {};
         const pData = mastheadSec?.data || {};
         const phone = mastheadSec?.toll_free || settings.contact_phone || "800 EMAAR (36227)";
         const updatedFacts = contact.masthead?.facts
@@ -646,38 +687,40 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
               label: continueSec.title || "Continue",
               items: Array.isArray(continueSec.items) && continueSec.items.length > 0
                 ? continueSec.items.map((it) => ({ title: it.title, text: it.text, href: it.href }))
-                : contact.continue.items,
+                : contact.continue?.items || [],
             }
           : (pData.continue || s.continue || contact.continue);
 
         return {
           ...contact,
-          seo: resolveSeo(contactPage?.seo, contact.seo),
+          seo: resolveSeo(contactPage?.seo, s.seo || contact.seo),
           masthead: {
             ...contact.masthead,
+            ...sm,
             ...(pData || {}),
-            title: mastheadSec?.title || contactPage?.heading || s.title || contact.masthead.title,
-            lede: mastheadSec?.lede || contactPage?.description || s.subtitle || contact.masthead.lede,
-            breadcrumb: pData.breadcrumb || contact.masthead.breadcrumb,
-            railLabel: pData.railLabel || contact.masthead.railLabel,
-            facts: pData.facts || updatedFacts,
-            actions: pData.actions || contact.masthead.actions,
+            title: mastheadSec?.title || contactPage?.heading || sm.title || contact.masthead.title,
+            lede: mastheadSec?.lede || contactPage?.description || sm.lede || contact.masthead.lede,
+            breadcrumb: pData.breadcrumb || sm.breadcrumb || contact.masthead.breadcrumb,
+            railLabel: pData.railLabel || sm.railLabel || contact.masthead.railLabel,
+            facts: pData.facts || sm.facts || updatedFacts,
+            actions: pData.actions || sm.actions || contact.masthead.actions,
           },
           spine: dynamicSections.length > 0
             ? { ...contact.spine, sections: dynamicSections }
-            : (pData.spine || s.spine || contact.spine),
+            : (s.spine || pData.spine || contact.spine),
           continue: continueData,
         };
       }
 
       // 6. FAQ Page
       if (slug === "faq") {
-        const faqPage = pages.find((p) => p.slug === "faq");
+        const faqPage = findPage(pages, ["faq"]);
         const fSecs = Array.isArray(faqPage?.contentSections) ? faqPage.contentSections : [];
         const faqSecs = fSecs.filter((c) => c.__component === "sections.faq-section");
         const continueSec = fSecs.find((c) => c.__component === "sections.related-links");
 
         const s = sections.faq || {};
+        const sm = s.masthead && typeof s.masthead === "object" && !Array.isArray(s.masthead) ? s.masthead : {};
         const firstFaqSec = faqSecs[0];
         const pData = firstFaqSec?.data || {};
 
@@ -724,26 +767,27 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
               label: continueSec.title || "Continue",
               items: Array.isArray(continueSec.items) && continueSec.items.length > 0
                 ? continueSec.items.map((it) => ({ title: it.title, text: it.text, href: it.href }))
-                : faq.continue.items,
+                : faq.continue?.items || [],
             }
           : (pData.continue || s.continue || faq.continue);
 
         return {
           ...faq,
-          seo: resolveSeo(faqPage?.seo, faq.seo),
+          seo: resolveSeo(faqPage?.seo, s.seo || faq.seo),
           masthead: {
             ...faq.masthead,
+            ...sm,
             ...(pData || {}),
-            title: firstFaqSec?.title || faqPage?.heading || s.title || faq.masthead.title,
-            lede: firstFaqSec?.lede || faqPage?.description || s.subtitle || faq.masthead.lede,
-            breadcrumb: pData.breadcrumb || faq.masthead.breadcrumb,
-            railLabel: pData.railLabel || faq.masthead.railLabel,
-            facts: pData.facts || faq.masthead.facts,
-            actions: pData.actions || faq.masthead.actions,
+            title: firstFaqSec?.title || faqPage?.heading || sm.title || faq.masthead.title,
+            lede: firstFaqSec?.lede || faqPage?.description || sm.lede || faq.masthead.lede,
+            breadcrumb: pData.breadcrumb || sm.breadcrumb || faq.masthead.breadcrumb,
+            railLabel: pData.railLabel || sm.railLabel || faq.masthead.railLabel,
+            facts: pData.facts || sm.facts || faq.masthead.facts,
+            actions: pData.actions || sm.actions || faq.masthead.actions,
           },
           spine: dynamicSections.length > 0
             ? { ...faq.spine, sections: dynamicSections }
-            : (pData.spine || s.spine || faq.spine),
+            : (s.spine || pData.spine || faq.spine),
           continue: continueData,
         };
       }
@@ -779,7 +823,20 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
         };
       }
 
-      // 8. General Strapi Page fallback for all other routes
+      // 8. Content pages stored as CMS site sections (awards, careers, foundation, legal, ...)
+      const sectionKey = SECTION_ALIASES[slug] || slug;
+      const cmsSection = sections[sectionKey];
+      if (cmsSection && typeof cmsSection === "object" && !Array.isArray(cmsSection)) {
+        const base = mock[sectionKey] || mock[slug] || {};
+        const page = pages.find((p) => p.slug === slug || p.slug === sectionKey || p.slug === slug.replace(/^\//, ""));
+        const merged = { ...base, ...cmsSection };
+        merged.seo = resolveSeo(page?.seo, cmsSection.seo || base.seo);
+        if (page?.heading && !merged.heading) merged.heading = page.heading;
+        if (page?.description && !merged.description) merged.description = page.description;
+        return merged;
+      }
+
+      // 9. General Strapi Page fallback for all other routes
       const generalPage = pages.find((p) => p.slug === slug || p.slug === slug.replace(/^\//, "") || p.slug === slug.replace(/\//g, "-"));
       if (generalPage && mock[slug]) {
         return {
@@ -791,8 +848,19 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
       }
     }
   } catch (err) {
-    console.error(`getPage("${slug}") Strapi error, falling back to mock:`, err);
+    console.error(`getPage("${slug}") Strapi error, falling back to API_URL/mock:`, err);
   }
 
-  return mock[slug] ?? null;
+  // Optional flat JSON API (API_URL), then bundled fixtures.
+  const base = process.env.API_URL;
+  if (base) {
+    try {
+      const res = await fetch(`${base}/pages/${slug}`, { next: { revalidate } });
+      if (res.ok) return await res.json();
+    } catch (err) {
+      console.error(`getPage("${slug}") API_URL failed:`, err);
+    }
+  }
+
+  return mock[slug] ?? mock[SECTION_ALIASES[slug]] ?? null;
 }

@@ -4,8 +4,6 @@ import AboutMasthead from "@/components/about/AboutMasthead";
 import AboutSpine from "@/components/about/AboutSpine";
 import AboutContinue from "@/components/about/AboutContinue";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata() {
   const page = await getPage("about");
   if (!page) return {};

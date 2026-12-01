@@ -1,18 +1,10 @@
-// src/app/thank-you/page.js
+// src/app/contact-us/thank-you/page.js
 import Link from "next/link";
-import { getPage } from "@/services/pageService";
 
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata() {
-  const page = await getPage("thank-you");
-  const { title, description } = page?.seo || {};
-  return {
-    title: title || "Thank you | Emaar India",
-    description: description || "Your enquiry has been sent.",
-    robots: { index: false, follow: false },
-  };
-}
+export const metadata = {
+  title: "Thank you",
+  robots: { index: false, follow: false }, // Google mein index nahi hoga
+};
 
 const BTN =
   "inline-flex h-[60px] items-center justify-center px-7 font-nav text-[12px] font-bold uppercase tracking-[0.2em] transition-colors duration-300";
@@ -25,23 +17,7 @@ const crumbs = [
   { label: "Thank you" },
 ];
 
-export default async function ThankYouPage() {
-  const page = await getPage("thank-you");
-
-  const kicker = page?.kicker || "Enquiry received";
-  const title = page?.title || "Thank you.";
-  const text = page?.text || "Your enquiry has been sent. A member of the Emaar team will get back to you shortly. For a faster answer, call 800 EMAAR (36227).";
-  const phoneLabel1 = page?.phone_label_1 || "Toll free within the UAE, 24/7";
-  const phoneValue1 = page?.phone_value_1 || "800 EMAAR (36227)";
-  const phoneHref1 = page?.phone_href_1 || "tel:80036227";
-  const phoneLabel2 = page?.phone_label_2 || "From outside the UAE";
-  const phoneValue2 = page?.phone_value_2 || "+971 4 366 1688";
-  const phoneHref2 = page?.phone_href_2 || "tel:+97143661688";
-  const backLabel = page?.back_label || "Back to home";
-  const backHref = page?.back_href || "/";
-  const contactLabel = page?.contact_label || "Contact us";
-  const contactHref = page?.contact_href || "/contact-us";
-
+export default function ThankYouPage() {
   return (
     <main id="main-content" data-testid="contact-thank-you-page" className="w-full bg-[#f6f3ec] pt-[var(--hdr-h)]">
       <section aria-labelledby="thank-you-title"
@@ -65,18 +41,18 @@ export default async function ThankYouPage() {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-[5vw]">
           <div>
-            <p className="m-0 font-nav text-[12px] font-semibold uppercase tracking-[0.3em] text-[#1c1a17]/65">{kicker}</p>
+            <p className="m-0 font-nav text-[12px] font-semibold uppercase tracking-[0.3em] text-[#1c1a17]/65">Enquiry received</p>
             <dl className="m-0 mt-8 flex flex-col">
               <div className="border-b border-[#1c1a17]/10 py-4 first:pt-0">
-                <dt className="font-nav text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1c1a17]/60">{phoneLabel1}</dt>
+                <dt className="font-nav text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1c1a17]/60">Toll free within the UAE, 24/7</dt>
                 <dd className="m-0 mt-2 text-[15px]">
-                  <a href={phoneHref1} className="border-b border-[#1c1a17]/30 pb-[1px] hover:border-[#1c1a17]">{phoneValue1}</a>
+                  <a href="tel:80036227" className="border-b border-[#1c1a17]/30 pb-[1px] hover:border-[#1c1a17]">800 EMAAR (36227)</a>
                 </dd>
               </div>
               <div className="border-b border-[#1c1a17]/10 py-4">
-                <dt className="font-nav text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1c1a17]/60">{phoneLabel2}</dt>
+                <dt className="font-nav text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1c1a17]/60">From outside the UAE</dt>
                 <dd className="m-0 mt-2 text-[15px]">
-                  <a href={phoneHref2} className="border-b border-[#1c1a17]/30 pb-[1px] hover:border-[#1c1a17]">{phoneValue2}</a>
+                  <a href="tel:+97143661688" className="border-b border-[#1c1a17]/30 pb-[1px] hover:border-[#1c1a17]">+971 4 366 1688</a>
                 </dd>
               </div>
             </dl>
@@ -85,14 +61,15 @@ export default async function ThankYouPage() {
           <div>
             <h1 id="thank-you-title"
               className="m-0 font-serif text-[44px] font-light leading-[1.05] text-[#111] sm:text-[64px] lg:text-[76px]">
-              {title}
+              Thank you.
             </h1>
             <p className="mb-0 mt-8 max-w-[780px] text-[18px] leading-[1.6] text-[#1c1a17]/70 sm:text-[22px]">
-              {text}
+              Your enquiry has been sent. A member of the Emaar team will get back to you shortly.
+              For a faster answer, call 800 EMAAR (36227).
             </p>
             <div className="mt-14 flex flex-wrap gap-4">
-              <Link href={backHref} className={SOLID}>{backLabel}</Link>
-              <Link href={contactHref} className={OUTLINE}>{contactLabel}</Link>
+              <Link href="/" className={SOLID}>Back to home</Link>
+              <Link href="/contact-us" className={OUTLINE}>Contact us</Link>
             </div>
           </div>
         </div>

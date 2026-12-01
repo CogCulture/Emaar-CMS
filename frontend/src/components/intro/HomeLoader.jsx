@@ -5,14 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { INTRO_EVENT, T, isIntroDone, markIntroDone, shouldPlayIntro } from "./introConfig";
 
-export default function HomeLoader({ data = {} }) {
-  const loaderData = data?.image
-    ? data
-    : {
-        image: "/images/hero-poster.png",
-        alt: "",
-        tagline: "130,900 Homes. And counting.",
-      };
+export default function HomeLoader({ data }) {
   const pathname = usePathname();
   // 0 start | 1 line | 2 text | 3 retreat | 4 fade | 5 gone
   // Server pe done=false, to overlay SSR HTML me aata hai. Client navigation pe seedha 5.
@@ -74,8 +67,8 @@ export default function HomeLoader({ data = {} }) {
       }}
     >
       <Image
-        src={loaderData.image}
-        alt={loaderData.alt ?? ""}
+        src={data.image}
+        alt={data.alt ?? ""}
         fill
         priority
         sizes="100vw"
@@ -102,7 +95,7 @@ export default function HomeLoader({ data = {} }) {
             }ms cubic-bezier(.22,1,.36,1)`,
           }}
         >
-          {loaderData.tagline}
+          {data.tagline}
         </p>
       </div>
     </div>

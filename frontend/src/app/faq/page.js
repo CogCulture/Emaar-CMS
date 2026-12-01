@@ -5,8 +5,6 @@ import FaqMasthead from "@/components/faq/FaqMasthead";
 import FaqSpine from "@/components/faq/FaqSpine";
 import AboutContinue from "@/components/about/AboutContinue";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata() {
   const page = await getPage("faq");
   if (!page) return {};

@@ -169,6 +169,63 @@
           "active": "Any"
         }
       ]
+    },
+    "featuredAwards": {
+      "key": "featuredAwards",
+      "nav": "Recognition",
+      "title": "FEATURED AWARDS",
+      "items": [
+        {
+          "title": "Emaar Broker Awards",
+          "by": "Find Your Happy | 2019"
+        },
+        {
+          "title": "Company of the Year",
+          "by": "Maiden Property Management | 2018"
+        },
+        {
+          "title": "Middle East's Leading Tourist Attraction",
+          "by": "World Travel Awards™ | 2017"
+        },
+        {
+          "title": "The Best Hotel Residences in the Middle East",
+          "by": "Haute Grandeur Global Awards | 2016"
+        }
+      ],
+      "cta": {
+        "label": "View more",
+        "href": "/about-emaar/awards"
+      },
+      "cta_label": "View more",
+      "cta_href": "/about-emaar/awards"
+    },
+    "headerSearch": {
+      "key": "headerSearch",
+      "label": "Find your home",
+      "cta": "Search",
+      "href": "/latest-launches",
+      "title": "Header Search"
+    },
+    "footerPageDetails": {
+      "key": "footerPageDetails",
+      "keywordsByPath": {
+        "/": [
+          "Emaar India residential projects",
+          "Emaar India commercial projects",
+          "New property launches"
+        ]
+      },
+      "homeFaqs": [
+        {
+          "question": "Where can I explore new Emaar India launches?",
+          "answer": "Open New Launches in the main menu to explore featured projects, or select View all launches to browse the listings."
+        },
+        {
+          "question": "How can I enquire about a project?",
+          "answer": "Select Register on a featured project or Get in Touch to open the enquiry form and share your contact details."
+        }
+      ],
+      "title": "Footer Page Details"
     }
   },
   "landmarks": [

@@ -32,7 +32,6 @@ export default async function Home() {
       <LaunchStack data={page.communitiesIntro} />
       <CommunitiesCollage data={page.communities} />
       <LaunchStack data={page.propertiesIntro} />
-      {/* <ShowcaseMosaic data={page.showcase} /> */}
       <CommunitiesCollage data={page.business} />
       <LegacyStats data={page.legacy} />
       <PressRail data={page.press} />

@@ -65,6 +65,7 @@ export default function LaunchStack({ data }) {
           data-testid="launch-panel"
           className="h-svh"
         >
+          {/* Background media */}
           <div className="absolute inset-0">
             {project.video ? (
               <LaunchVideo
@@ -73,23 +74,35 @@ export default function LaunchStack({ data }) {
                 label={`${project.name} film`}
               />
             ) : (
-              <Image
-                src={project.image}
-                alt={`${project.name}, ${project.city}`}
-                fill
-                sizes="100vw"
-                quality={80}
-                priority={index === 0}
-                draggable={false}
-                className="object-cover"
-              />
+              <picture className="absolute inset-0 block">
+                {project.mobileImage && (
+                  <source
+                    media="(width < 640px)"
+                    srcSet={project.mobileImage}
+                  />
+                )}
+
+                <Image
+                  src={project.image}
+                  alt={[project.name, project.city].filter(Boolean).join(", ")}
+                  fill
+                  sizes="100vw"
+                  quality={80}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  draggable={false}
+                  className="object-cover"
+                />
+              </picture>
             )}
           </div>
 
+          {/* Overlay */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent lg:bg-gradient-to-r lg:from-black/60 lg:via-black/15 lg:to-transparent"
           />
+
+          {/* Project content */}
 
           <div className="absolute inset-0 flex items-end px-6 pb-[calc(var(--dock-h,64px)+3.5rem)] sm:px-12 lg:items-center lg:px-[5vw] lg:pb-0">
             <div className="w-full max-w-[680px] text-white">

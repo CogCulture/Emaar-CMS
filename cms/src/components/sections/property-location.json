@@ -24,6 +24,9 @@
     },
     "longitude": {
       "type": "string"
+    },
+    "embed_url": {
+      "type": "text"
     }
   }
 }

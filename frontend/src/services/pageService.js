@@ -204,13 +204,24 @@ export async function getPage(slug, { revalidate = 0 } = {}) {
         };
 
         // Launches
-        const launchItems = Array.isArray(launchComp?.items) && launchComp.items.length > 0
-          ? launchComp.items.map((it) => ({
-              ...it,
-              image: getStrapiMedia(it.image) || it.image,
-              video: getStrapiMedia(it.video) || it.video,
-            }))
+        const rawLaunchItems = Array.isArray(launchComp?.items) && launchComp.items.length > 0
+          ? launchComp.items.map((it) => {
+              const fallback = home.launches.items.find((h) => h.slug === it.slug) || {};
+              return {
+                ...fallback,
+                ...it,
+                image: getStrapiMedia(it.image) || (typeof it.image === "string" ? it.image : null) || fallback.image,
+                mobileImage: getStrapiMedia(it.mobile_image) || (typeof it.mobile_image === "string" ? it.mobile_image : null) || it.mobileImage || fallback.mobileImage,
+                video: getStrapiMedia(it.video) || (typeof it.video === "string" ? it.video : null) || fallback.video,
+                priceFrom: it.price_from || it.priceFrom || fallback.priceFrom,
+              };
+            })
           : (launchComp?.data?.items || sections.launches?.items || home.launches.items);
+
+        const launchItems = rawLaunchItems.map((it) => {
+          const fallback = home.launches.items.find((h) => h.slug === it.slug) || {};
+          return { ...fallback, ...it };
+        });
 
         const launchesData = {
           ...home.launches,

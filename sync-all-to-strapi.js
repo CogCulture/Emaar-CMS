@@ -317,6 +317,37 @@ async function syncEverything() {
     await upsertSiteSection(client, key, title, payload);
   }
 
+  // 9. Sync property location embed_url into Strapi Property Location components
+  if (Array.isArray(frontendData.properties)) {
+    const tableCheck = await client.query(
+      "SELECT to_regclass('public.components_sections_property_locations') AS tbl"
+    );
+    if (tableCheck.rows[0]?.tbl) {
+      await client.query(
+        'ALTER TABLE components_sections_property_locations ADD COLUMN IF NOT EXISTS embed_url text'
+      );
+      for (const prop of frontendData.properties) {
+        const embedUrl = prop?.location?.embedUrl?.trim();
+        if (!prop?.slug || !embedUrl) continue;
+        const pageSlug = `properties/${prop.slug}`;
+        const res = await client.query(
+          `UPDATE components_sections_property_locations loc
+           SET embed_url = $1
+           FROM pages p
+           JOIN pages_components pc ON pc.entity_id = p.id
+           WHERE p.slug = $2
+             AND pc.component_type = 'sections.property-location'
+             AND pc.component_id = loc.id
+             AND (loc.embed_url IS NULL OR loc.embed_url = '')`,
+          [embedUrl, pageSlug]
+        );
+        if (res.rowCount > 0) {
+          console.log(`Synced location embed_url for ${pageSlug}`);
+        }
+      }
+    }
+  }
+
   await client.end();
   console.log('All Strapi database content synced successfully!');
 }

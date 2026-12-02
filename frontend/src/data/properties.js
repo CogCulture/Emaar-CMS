@@ -164,6 +164,8 @@ export const properties = [
         name: "Emaar Serenity Hills",
         coords: [76.9484103, 28.3992572],
       },
+      embedUrl:
+        "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3509.7051464946358!2d76.94497397549208!3d28.397972325793994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d3d00093be67d%3A0x7f33240b662b8d16!2sEmaar%20Serenity%20Hills%20Sector%2086%20Gurgaon!5e0!3m2!1sen!2sin!4v1796106174300!5m2!1sen!2sin",
       categories: [
         {
           name: "Schools",

@@ -33,6 +33,14 @@
         "images"
       ]
     },
+    "mobile_image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
     "video": {
       "type": "media",
       "multiple": false,

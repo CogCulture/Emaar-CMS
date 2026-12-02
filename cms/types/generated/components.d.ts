@@ -201,6 +201,7 @@ export interface SectionsPropertyLocation extends Schema.Component {
     open_label: Attribute.String;
     latitude: Attribute.String;
     longitude: Attribute.String;
+    embed_url: Attribute.Text;
   };
 }
 
@@ -1148,6 +1149,7 @@ export interface ElementsLaunchCard extends Schema.Component {
     slug: Attribute.String;
     href: Attribute.String;
     image: Attribute.Media<'images'>;
+    mobile_image: Attribute.Media<'images'>;
     video: Attribute.Media<'videos'>;
   };
 }
